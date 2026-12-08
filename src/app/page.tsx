@@ -1,69 +1,184 @@
-import Image from "next/image";
+import Link from 'next/link'
+import { createClient } from '@/utils/supabase/server'
+import ProductCard, { ProductCardData } from '@/components/ProductCard'
+import FlashCountdown from '@/components/FlashCountdown'
+import {
+  Zap,
+  ShieldCheck,
+  Truck,
+  CreditCard,
+  Sparkles,
+  ArrowRight,
+  Tag,
+} from 'lucide-react'
 
-export default function Home() {
+export default async function HomePage() {
+  const supabase = await createClient()
+
+  const [{ data: categories }, { data: flashDeals }, { data: products }] =
+    await Promise.all([
+      supabase.from('categories').select('id, name, slug').order('name'),
+      supabase
+        .from('products')
+        .select(
+          'id, title, slug, base_price, discount_price, free_shipping, is_flash_deal, sold_count, rating, images, stores(name)'
+        )
+        .eq('active', true)
+        .eq('is_flash_deal', true)
+        .limit(5),
+      supabase
+        .from('products')
+        .select(
+          'id, title, slug, base_price, discount_price, free_shipping, is_flash_deal, sold_count, rating, images, stores(name)'
+        )
+        .eq('active', true)
+        .order('created_at', { ascending: false })
+        .limit(20),
+    ])
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
+    <div className="mx-auto max-w-7xl px-4 py-6 space-y-8">
+      {/* Banner Principal */}
+      <section className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-orange-600 via-orange-500 to-amber-500 p-6 sm:p-10 text-white shadow-md">
+        <div className="relative z-10 max-w-xl space-y-4">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-xs font-semibold backdrop-blur-sm">
+            <Sparkles className="h-3.5 w-3.5" /> Festival de Economia Good Savings
+          </span>
+          <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
+            As melhores ofertas direto das lojas para você.
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className="text-sm sm:text-base text-orange-50">
+            Compare preços, aproveite frete grátis e compre com segurança de vendedores verificados.
           </p>
+          <div className="flex flex-wrap gap-3 pt-2">
+            <Link
+              href="/search"
+              className="inline-flex items-center gap-2 rounded-lg bg-white px-5 py-2.5 text-sm font-bold text-orange-600 shadow hover:bg-orange-50 transition"
+            >
+              Explorar Ofertas <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link
+              href="/seller/onboarding"
+              className="inline-flex items-center gap-2 rounded-lg border border-white/40 bg-orange-700/30 px-5 py-2.5 text-sm font-semibold text-white hover:bg-orange-700/50 transition"
+            >
+              Vender no Good Savings
+            </Link>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </section>
+
+      {/* Selos de Confiança */}
+      <section className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-3">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-orange-100 text-orange-600">
+            <Truck className="h-5 w-5" />
+          </div>
+          <div>
+            <p className="text-sm font-bold text-slate-800">Frete Grátis Disponível</p>
+            <p className="text-xs text-slate-500">Em milhares de produtos selecionados</p>
+          </div>
         </div>
-      </main>
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
+            <ShieldCheck className="h-5 w-5" />
+          </div>
+          <div>
+            <p className="text-sm font-bold text-slate-800">Compra Garantida</p>
+            <p className="text-xs text-slate-500">Receba o que pediu ou seu dinheiro de volta</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-600">
+            <CreditCard className="h-5 w-5" />
+          </div>
+          <div>
+            <p className="text-sm font-bold text-slate-800">Pix ou Cartão</p>
+            <p className="text-xs text-slate-500">Aprovação imediata no checkout</p>
+          </div>
+        </div>
+      </section>
+
+      {/* Categorias */}
+      {categories && categories.length > 0 && (
+        <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <h2 className="mb-4 text-base font-bold uppercase tracking-wide text-slate-700">
+            Categorias
+          </h2>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-6">
+            {categories.map((cat) => (
+              <Link
+                key={cat.id}
+                href={`/search?category=${cat.slug}`}
+                className="flex flex-col items-center justify-center gap-2 rounded-xl border border-slate-100 bg-slate-50 p-4 text-center transition hover:border-orange-300 hover:bg-orange-50/50"
+              >
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-orange-600 shadow-sm">
+                  <Tag className="h-5 w-5" />
+                </div>
+                <span className="text-xs font-semibold text-slate-700">
+                  {cat.name}
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Ofertas Relâmpago */}
+      {flashDeals && flashDeals.length > 0 && (
+        <section className="rounded-xl border border-orange-200 bg-white p-5 shadow-sm">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div className="flex items-center gap-3">
+              <div className="flex items-center gap-1.5 text-lg font-extrabold uppercase tracking-tight text-orange-600">
+                <Zap className="h-5 w-5 fill-orange-600" />
+                Ofertas Relâmpago
+              </div>
+              <FlashCountdown />
+            </div>
+            <Link
+              href="/search?flash=true"
+              className="text-xs font-semibold text-orange-600 hover:underline"
+            >
+              Ver todas &gt;
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
+            {(flashDeals as unknown as ProductCardData[]).map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Descobertas do Dia */}
+      <section>
+        <div className="mb-4 rounded-xl border-b-2 border-orange-500 bg-white px-5 py-3 shadow-sm">
+          <h2 className="text-center text-base font-extrabold uppercase tracking-wider text-orange-600">
+            Descobertas do Dia
+          </h2>
+        </div>
+
+        {!products || products.length === 0 ? (
+          <div className="rounded-xl border border-slate-200 bg-white p-12 text-center">
+            <p className="text-sm text-slate-500">
+              Ainda não há produtos publicados. Acesse a{' '}
+              <Link
+                href="/seller/dashboard"
+                className="font-semibold text-orange-600 hover:underline"
+              >
+                Central do Vendedor
+              </Link>{' '}
+              para cadastrar o primeiro item!
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+            {(products as unknown as ProductCardData[]).map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        )}
+      </section>
     </div>
-  );
+  )
 }
